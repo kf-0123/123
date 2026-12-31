@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-10min-v2';
+const CACHE_NAME = 'workout-10min-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,15 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith('workout-10min-') && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
