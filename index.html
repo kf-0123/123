@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>每日 10 分鐘全身線條雕塑</title>
+<title>Daily Check</title>
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="10分鐘運動" />
-<meta name="theme-color" content="#F1F5F8" />
+<meta name="apple-mobile-web-app-title" content="Daily Check" />
+<meta name="theme-color" content="#EEF3F8" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" type="image/jpeg" href="./icon.jpeg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./icon.jpeg" />
@@ -81,14 +81,38 @@
   .day-cell.today { border-color:var(--ink); font-weight:700; }
   .backup-row { display:flex; gap:8px; justify-content:flex-end; border-top:1px solid var(--line); padding-top:10px; }
   .backup-btn { background:transparent; border:1px solid var(--line); color:var(--sub); font-size:.76rem; padding:6px 11px; }
+
+  :root{--bg:#EEF3F8;--ink:#16233A;--ice:#BFE3F0;--blue:#3E6FD0;--rest:#C4C6EA}
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .card{border:0;border-radius:20px;box-shadow:0 2px 10px rgba(22,35,58,.06)}
+  .view{display:none}.view.show{display:block}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
+  .tabbar button{flex:1;max-width:160px;margin:auto;padding:11px;background:transparent;color:var(--sub);border-radius:999px}
+  .tabbar button.on{background:var(--ink);color:#fff}
+  #home h2,#english h2{font-size:.98rem;margin:0 0 10px}
+  .card.today{display:flex;justify-content:space-between;align-items:center;gap:10px}.today b{display:block;font-size:1.1rem}
+  .card.today button{background:var(--blue);color:#fff;padding:11px 18px}
+  .bar{height:14px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:8px}.bar i{display:block;height:100%;background:var(--blue)}
+  .row{display:flex;gap:8px;margin-bottom:10px}.row>*{flex:1}
+  input:not([type=file]),textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px}
+  iframe{width:100%;height:152px;border:0;margin-top:10px}
+  .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+  .tabbar button .i{display:block;margin:0 auto 2px;width:24px;height:24px}.tabbar button{padding:6px;font-size:.72rem}
+  .card.today b .i{margin-right:8px}
+  .wide{display:block;width:100%;max-width:none;margin-top:8px;padding:11px}
+  .go{display:block;margin-top:8px;padding:12px;border-radius:10px;background:var(--ice);color:var(--ink);font-weight:800;text-decoration:none}
+  #english .timer-card .round-tab{background:#3B4D61;color:#fff}#english .timer-card .round-tab.active{background:var(--ice);color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="container">
-  <header>
-    <h1>每日 10 分鐘全身線條雕塑</h1>
-    <p>45 秒高張力訓練 × 15 秒轉換 × 2 輪循環</p>
-  </header>
+<header><h1>Daily Check</h1></header>
+<div class="view show" id="home">
+<section class="card today"><div><b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 6v12M6 12h12M18 6v12M21 10v4"/></svg>運動</b><small id="sw"></small></div><button data-go="workout" aria-label="去運動"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button></section>
+<section class="card today"><div><b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h4v6H4zM16 14h4v6h-4z"/></svg>英文</b><small id="se"></small></div><button data-go="english" aria-label="去聽英文"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button></section>
+<section class="card"><h2 id="lv"></h2><div class="bar"><i id="xpbar"></i></div><small id="week"></small></section>
+</div>
+<div class="view" id="workout">
 
   <section class="card timer-card" id="timerCard">
     <div class="phase-badge" id="phaseBadge"></div>
@@ -96,44 +120,51 @@
     <div class="current-move-title" id="currentMoveTitle"></div>
     <div class="cue-card" id="cueCard"></div>
     <div class="timer-controls">
-      <button class="btn-icon" id="muteBtn" title="提示音開關">🔊</button>
-      <button class="btn-primary" id="startPauseBtn">開始訓練</button>
-      <button class="btn-secondary" id="skipBtn">跳過</button>
-      <button class="btn-icon" id="resetBtn" title="重置計時">↺</button>
+      <button class="btn-icon" id="muteBtn" title="提示音開關"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+      <button class="btn-primary" id="startPauseBtn">開始</button>
+      <button class="btn-secondary" id="skipBtn" aria-label="跳過"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l9 7-9 7zM18 5v14"/></svg></button>
+      <button class="btn-icon" id="resetBtn" title="重置計時"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 108-8 8 8 0 00-6 3M5 3v5h5"/></svg></button>
     </div>
   </section>
 
   <section class="card">
     <div class="section-header">
-      <h2 class="section-title">今日動作清單</h2>
+      <h2 class="section-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg> 動作</h2>
       <span class="progress-text" id="todayProgress"></span>
     </div>
     <div class="round-tabs">
-      <button class="round-tab active" data-round="0">第 1 輪（保加利亞左腳）</button>
-      <button class="round-tab" data-round="1">第 2 輪（保加利亞右腳）</button>
+      <button class="round-tab active" data-round="0">1 輪・左腳</button>
+      <button class="round-tab" data-round="1">2 輪・右腳</button>
     </div>
     <ul class="move-list" id="moveList"></ul>
   </section>
 
   <section class="card">
     <div class="section-header">
-      <h2 class="section-title">近 28 天打卡軌跡</h2>
+      <h2 class="section-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg> 28 天</h2>
       <span class="progress-text" id="todayDateLabel"></span>
     </div>
     <div class="stats-row">
-      <div class="stat-box"><span class="stat-num" id="streakStat">0</span><span class="stat-label">連續天數</span></div>
-      <div class="stat-box"><span class="stat-num" id="totalDaysStat">0</span><span class="stat-label">累計完成天</span></div>
-      <div class="stat-box"><span class="stat-num" id="totalMinsStat">0</span><span class="stat-label">累計分鐘數</span></div>
+      <div class="stat-box"><span class="stat-num" id="streakStat">0</span><span class="stat-label">連續</span></div>
+      <div class="stat-box"><span class="stat-num" id="totalDaysStat">0</span><span class="stat-label">✓ 天</span></div>
+      <div class="stat-box"><span class="stat-num" id="totalMinsStat">0</span><span class="stat-label">分鐘</span></div>
     </div>
     <div class="heatmap-grid" id="heatmapGrid"></div>
     <div class="backup-row">
-      <button class="backup-btn" id="exportBtn">匯出備份 (.json)</button>
-      <button class="backup-btn" id="importBtn">匯入紀錄</button>
+      <button class="backup-btn" id="exportBtn" aria-label="匯出備份"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 20h14"/></svg> 匯出</button>
+      <button class="backup-btn" id="importBtn" aria-label="匯入紀錄"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg> 匯入</button>
       <input type="file" id="importFile" accept=".json" hidden />
     </div>
   </section>
 </div>
-
+<div class="view" id="english">
+<section class="card timer-card"><div class="round-tabs" id="tabs"></div><div class="phase-badge" id="level"></div><div class="current-move-title" id="task"></div><div id="shows"></div></section>
+<section class="card"><div class="section-header"><h2 class="section-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h4v6H4zM16 14h4v6h-4z"/></svg> 我的節目</h2></div><input id="url" placeholder="貼上 Spotify 連結"><button id="save" class="btn-secondary wide">儲存</button><div id="player"></div></section>
+<section class="card"><div class="section-header"><h2 class="section-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg> 筆記</h2></div><textarea id="note" rows="3" placeholder="新單字"></textarea><button id="check" class="btn-primary wide"></button></section>
+<section class="card"><div class="section-header"><h2 class="section-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg> 28 天</h2></div><div class="stats-row"><div class="stat-box"><span class="stat-num" id="es">0</span><span class="stat-label">連續</span></div><div class="stat-box"><span class="stat-num" id="ed">0</span><span class="stat-label">✓ 天</span></div><div class="stat-box"><span class="stat-num" id="ew">0</span><span class="stat-label">本週</span></div></div><div class="heatmap-grid" id="grid"></div><div class="backup-row"><button class="backup-btn" id="export" aria-label="匯出英文紀錄"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 20h14"/></svg> 匯出</button><button class="backup-btn" id="import" aria-label="匯入英文紀錄"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg> 匯入</button><input type="file" id="file" accept=".json" hidden></div></section>
+</div>
+</div>
+<nav class="tabbar"><button class="on" data-go="home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>今天</button><button data-go="workout"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 6v12M6 12h12M18 6v12M21 10v4"/></svg>運動</button><button data-go="english"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h4v6H4zM16 14h4v6h-4z"/></svg>英文</button></nav>
 <script>
   const BASE_MOVES = [
     { name: "相撲深蹲＋脈衝", target: "臀大肌・大腿內側",
@@ -223,7 +254,7 @@
   function stopTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
-    $("startPauseBtn").textContent = "繼續訓練";
+    $("startPauseBtn").textContent = "繼續";
   }
 
   function refresh() {
@@ -238,7 +269,7 @@
       if (currentStepIdx >= WORKOUT_STEPS.length - 1) {
         refresh();
         stopTimer();
-        $("startPauseBtn").textContent = "今日已完成 🎉";
+        $("startPauseBtn").textContent = "今日已完成";
         $("phaseBadge").textContent = "訓練達成・10/10 組完成";
         $("currentMoveTitle").textContent = "太棒了！今日 10 分鐘達成";
         $("cueCard").innerHTML = `<div class="cue-row"><span class="cue-tag">完成</span><span>已累積今日 10 組全身高張力訓練，記得補充水分並簡單伸展。</span></div>`;
@@ -287,10 +318,10 @@
     $("startPauseBtn").textContent = "暫停";
   });
   $("skipBtn").addEventListener("click", advancePhase);
-  $("resetBtn").addEventListener("click", () => jumpTo(0, "開始訓練"));
+  $("resetBtn").addEventListener("click", () => jumpTo(0, "開始"));
   $("muteBtn").addEventListener("click", e => {
     isMuted = !isMuted;
-    e.target.textContent = isMuted ? "🔇" : "🔊";
+    e.currentTarget.innerHTML = isMuted ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/></svg>' : '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>';
   });
 
   function updateRoundTabs() {
@@ -317,7 +348,7 @@
         <div class="move-row">
           <button class="checkbox-btn" aria-label="勾選動作">${isDone ? "✓" : ""}</button>
           <div class="move-info"><span class="move-name">${step.displayName}</span><span class="move-target">${step.target}</span></div>
-          <div class="move-actions"><button class="mini-btn jump-btn">計時</button><button class="mini-btn detail-btn">要領</button></div>
+          <div class="move-actions"><button class="mini-btn jump-btn" aria-label="計時"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><button class="mini-btn detail-btn" aria-label="動作要領"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7h.01M12 3a9 9 0 100 18 9 9 0 000-18"/></svg></button></div>
         </div>
         <div class="move-detail">
           <div><strong>預備：</strong>${step.setup}</div>
@@ -330,7 +361,7 @@
         refresh();
       });
       li.querySelector(".jump-btn").addEventListener("click", () => {
-        jumpTo(i, "開始此動作");
+        jumpTo(i, "開始");
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
       li.querySelector(".detail-btn").addEventListener("click", () => li.classList.toggle("expanded"));
@@ -411,6 +442,104 @@
 
   updateTimerUI();
   refresh();
+</script>
+<script>
+(()=>{
+const Q=[
+["Q1（1–3 月）建立慣性","聽 10 分鐘；累的日子聽 3 分鐘也算，不斷鏈",["BBC Learning Easy English"]],
+["Q2（4–6 月）穩定加量","聽 10–15 分鐘；第一遍抓大意，第二遍聽關鍵字",["BBC 6 Minute English"]],
+["Q3（7–9 月）暑假衝刺","聽 10–15 分鐘，記 2 個道地慣用語",["All Ears English Podcast"]],
+["Q4（10–12 月）內化驗收","聽 10–15 分鐘，抓住 6–7 成主旨與轉折",["TED Talks Daily"]]];
+const KEY="daily_english_v1",$=id=>document.getElementById(id);
+const key=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+let data={days:{},links:{}};
+try{data={...data,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{alert("無法儲存，請確認瀏覽器設定")}};
+let q=Math.floor(new Date().getMonth()/3);
+function quarter(){
+  $("tabs").innerHTML="";
+  Q.forEach((_,i)=>{const b=document.createElement("button");b.textContent="Q"+(i+1);b.className="round-tab"+(i===q?" active":"");b.onclick=()=>{q=i;quarter()};$("tabs").appendChild(b)});
+  $("level").textContent=Q[q][0];$("task").textContent=Q[q][1];
+  $("shows").innerHTML=Q[q][2].map(n=>`<a class="go" target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(n)}">▶ ${n}</a>`).join("");
+  $("url").value=data.links[q]||"";player();
+}
+const parse=u=>(u||"").match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(show|episode|playlist)\/(\w+)/);
+function player(){
+  const m=parse(data.links[q]);
+  $("player").innerHTML=m?`<iframe src="https://open.spotify.com/embed/${m[1]}/${m[2]}" allow="encrypted-media" title="Spotify 播放器"></iframe><a class="go" target="_blank" rel="noopener" href="https://open.spotify.com/${m[1]}/${m[2]}">▶ Spotify</a>`:"";
+}
+$("save").onclick=()=>{const u=$("url").value.trim();if(u&&!parse(u))return alert("請貼上 open.spotify.com 的節目、單集或播放清單連結");data.links[q]=u;save();player()};
+function stats(){
+  const t=data.days[key()];
+  $("check").textContent=t?"✓ 已完成":"✓ 打卡";
+  let s=0;const d=new Date();if(!t)d.setDate(d.getDate()-1);
+  while(data.days[key(d)]){s++;d.setDate(d.getDate()-1)}
+  $("es").textContent=s;$("ed").textContent=Object.keys(data.days).length;let wk=0;for(let i=0;i<=(new Date().getDay()+6)%7;i++){const x=new Date();x.setDate(x.getDate()-i);if(data.days[key(x)])wk++}$("ew").textContent=wk+"/4";
+  $("grid").innerHTML="";
+  for(let i=27;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const c=document.createElement("div"),r=data.days[key(x)];c.className="day-cell"+(i===0?" today":"");c.textContent=x.getDate();if(r){c.classList.add("completed");c.title=r.note;c.onclick=()=>alert(key(x)+"\n"+(r.note||"沒有筆記"))}$("grid").appendChild(c)}
+}
+$("check").onclick=()=>{data.days[key()]={note:$("note").value.trim()};save();stats()};
+$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download=`english_backup_${key()}.json`;a.click()};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!x.days)throw 0;data={days:{...data.days,...x.days},links:{...data.links,...x.links}};save();quarter();stats();alert("匯入成功")}catch{alert("檔案格式錯誤")}e.target.value=""};
+$("note").value=data.days[key()]?.note||"";
+quarter();stats();
+
+function game(){
+  let workout={};try{workout=JSON.parse(localStorage.getItem("daily_10min_workout_v1")||"{}")}catch{}
+  const sets=k=>(workout[k]||[]).filter(Boolean).length;
+  const xp=Object.keys(data.days).length*20+Object.keys(workout).reduce((a,k)=>a+sets(k)*2,0);
+  const LV=[0,100,300,600,1000,1500,2200,3000,4000,5500],NAMES=["起步","暖身","上手","規律","穩定","持續","投入","熟練","高手","習慣大師"];
+  const L=LV.filter(v=>xp>=v).length,next=LV[L];
+  $("lv").textContent=`Lv.${L} ${NAMES[L-1]}・${xp} XP`;
+  $("xpbar").style.width=(next?(xp-LV[L-1])/(next-LV[L-1])*100:100)+"%";
+  let en=0,ex=0;const d=new Date(),n=(d.getDay()+6)%7;
+  for(let i=0;i<=n;i++){const x=new Date();x.setDate(x.getDate()-i);if(data.days[key(x)])en++;if(sets(key(x))>=8)ex++}
+  $("week").textContent=`本週目標：英文 ${en}/4 天${en>=4?" ✓":""}・運動 ${ex}/4 天${ex>=4?" ✓":""}`;
+}
+$("check").addEventListener("click",game);
+$("file").addEventListener("change",()=>setTimeout(()=>game,300));
+game();
+
+function home(){
+  game();
+  let w={};try{w=JSON.parse(localStorage.getItem("daily_10min_workout_v1")||"{}")}catch{}
+  const n=(w[key()]||[]).filter(Boolean).length;
+  document.getElementById("sw").textContent=`${n}/10${n>=8?" ✓":""}`;
+  document.getElementById("se").textContent=data.days[key()]?"✓ 完成":"未打卡";
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+  const v=b.dataset.go;
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("show",x.id===v));
+  document.querySelectorAll(".tabbar button").forEach(x=>x.classList.toggle("on",x.dataset.go===v));
+  home();scrollTo(0,0);
+});
+home();
+})();
+</script>
+<style>
+.confetti{position:fixed;top:-12px;width:8px;height:14px;z-index:20;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(620deg);opacity:.3}}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:21;background:#16233A;color:#fff;padding:18px 26px;border-radius:16px;font-weight:800;text-align:center;white-space:nowrap}
+#line{display:block;width:100%;background:transparent;text-align:left;padding:0 2px 12px;color:#5F6E7E}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function party(t){
+  for(let i=0;i<50;i++){const c=document.createElement("i");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=["#3E6FD0","#BFE3F0","#C4C6EA","#16233A"][i%4];c.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2500)}
+  toast(t);
+}
+const lines=["先做一組就好","今天的你，比沙發強一點","肌肉在等你","聽一集就賺到","慢慢來，有來就好","昨天的你會羨慕今天的你","打完卡再耍廢，更理直氣壯"];
+const b=document.createElement("button");b.id="line";let n=new Date().getDay();
+const show=()=>b.textContent=lines[n%lines.length];b.onclick=()=>{n++;show()};show();$("home").prepend(b);
+$("check").addEventListener("click",()=>{if(!$("check").textContent.includes("已完成"))party("英文打卡完成！")},true);
+new MutationObserver(()=>{if($("phaseBadge").textContent.includes("訓練達成"))party("運動完成，辛苦了！")}).observe($("phaseBadge"),{childList:true});
+let last=parseInt($("lv").textContent.slice(3));
+new MutationObserver(()=>{const l=parseInt($("lv").textContent.slice(3));if(l>last)setTimeout(()=>party("升級！Lv."+l),2300);last=l}).observe($("lv"),{childList:true});
+})();
 </script>
 </body>
 </html>
